@@ -31,12 +31,17 @@ const translations = {
     // Audio Uploader
     "uploader.tab.upload": "Upload File",
     "uploader.tab.url": "Paste URL",
+    "uploader.tab.transcript": "Paste Transcript",
     "uploader.drop": "Drop audio file here, or click to browse",
     "uploader.formats": "Supports MP3, M4A, WAV, OGG",
     "uploader.url.label": "Audio URL",
     "uploader.url.placeholder": "https://example.com/podcast.mp3",
     "uploader.url.hint": "Enter a direct link to an audio file",
+    "uploader.transcript.label": "Transcript (SRT JSON format)",
+    "uploader.transcript.placeholder": 'Paste your transcript here (e.g., [{"content":"..."}])',
+    "uploader.transcript.hint": "Paste the transcript from your .srt file - skip transcription and go directly to analysis",
     "uploader.continue": "Continue to Transcribe",
+    "uploader.continueAnalysis": "Continue to Analysis",
 
     // Transcript Viewer
     "transcript.title": "Audio Transcription",
@@ -98,12 +103,17 @@ const translations = {
     // Audio Uploader
     "uploader.tab.upload": "上传文件",
     "uploader.tab.url": "粘贴链接",
+    "uploader.tab.transcript": "粘贴转录文本",
     "uploader.drop": "将音频文件拖放到这里，或点击浏览",
     "uploader.formats": "支持 MP3、M4A、WAV、OGG",
     "uploader.url.label": "音频链接",
     "uploader.url.placeholder": "https://example.com/podcast.mp3",
     "uploader.url.hint": "输入音频文件的直接链接",
+    "uploader.transcript.label": "转录文本（SRT JSON 格式）",
+    "uploader.transcript.placeholder": '在此粘贴您的转录文本（例如：[{"content":"..."}]）',
+    "uploader.transcript.hint": "粘贴来自 .srt 文件的转录文本 - 跳过转录，直接进入分析",
     "uploader.continue": "继续转录",
+    "uploader.continueAnalysis": "继续分析",
 
     // Transcript Viewer
     "transcript.title": "音频转录",

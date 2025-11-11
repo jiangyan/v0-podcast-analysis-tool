@@ -31,6 +31,11 @@ function PodcastAnalysisToolContent() {
     setCurrentStep("analyze")
   }
 
+  const handleTranscriptSubmit = (transcriptText: string) => {
+    setTranscript(transcriptText)
+    setCurrentStep("analyze")
+  }
+
   const handleAnalysisComplete = (result: string) => {
     setAnalysisResult(result)
     setCurrentStep("results")
@@ -58,7 +63,9 @@ function PodcastAnalysisToolContent() {
         <StepIndicator currentStep={currentStep} />
 
         <div className="mt-8">
-          {currentStep === "upload" && <AudioUploader onSubmit={handleAudioSubmit} />}
+          {currentStep === "upload" && (
+            <AudioUploader onSubmit={handleAudioSubmit} onTranscriptSubmit={handleTranscriptSubmit} />
+          )}
 
           {currentStep === "transcribe" && (
             <TranscriptViewer

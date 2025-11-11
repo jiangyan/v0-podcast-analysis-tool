@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import ReactMarkdown from "react-markdown"
@@ -13,6 +14,17 @@ interface AnalysisResultProps {
 
 export function AnalysisResult({ result, onReset }: AnalysisResultProps) {
   const { t } = useI18n()
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(result)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }
 
   return (
     <Card className="p-6">
@@ -22,9 +34,14 @@ export function AnalysisResult({ result, onReset }: AnalysisResultProps) {
             <h2 className="text-2xl font-semibold">{t("results.title")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t("results.description")}</p>
           </div>
-          <Button onClick={onReset} variant="outline">
-            {t("results.new")}
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={handleCopy} variant="outline">
+              {copied ? "✓ Copied!" : "📋 Copy Markdown"}
+            </Button>
+            <Button onClick={onReset} variant="outline">
+              {t("results.new")}
+            </Button>
+          </div>
         </div>
 
         <div className="prose prose-sm dark:prose-invert max-w-none">

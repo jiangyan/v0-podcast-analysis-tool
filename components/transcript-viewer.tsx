@@ -26,25 +26,22 @@ export function TranscriptViewer({ audioFile, audioUrl, onTranscriptComplete }: 
     setIsProcessing(true)
     setProgress(0)
     setStatus(t("transcript.status.init"))
+    setTranscript("")
 
-    await new Promise((resolve) => setTimeout(resolve, 800))
-    setProgress(25)
-    setStatus(t("transcript.status.analyzing"))
+    try {
+      const result = await transcribeAudio(audioFile, audioUrl, (status, progressValue) => {
+        setStatus(status)
+        setProgress(progressValue)
+      })
 
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setProgress(50)
-    setStatus(t("transcript.status.processing"))
-
-    await new Promise((resolve) => setTimeout(resolve, 1200))
-    setProgress(75)
-    setStatus(t("transcript.status.generating"))
-
-    const result = await transcribeAudio(audioFile, audioUrl)
-
-    setProgress(100)
-    setStatus(t("transcript.status.complete"))
-    setTranscript(result)
-    setIsProcessing(false)
+      setStatus(t("transcript.status.complete"))
+      setTranscript(result)
+    } catch (error) {
+      setStatus(`错误: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      console.error('Transcription error:', error)
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   return (

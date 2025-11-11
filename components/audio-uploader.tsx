@@ -8,18 +8,21 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
 import { useI18n } from "@/lib/i18n"
 
 interface AudioUploaderProps {
   onSubmit: (file: File | null, url: string) => void
+  onTranscriptSubmit?: (transcript: string) => void
 }
 
-export function AudioUploader({ onSubmit }: AudioUploaderProps) {
+export function AudioUploader({ onSubmit, onTranscriptSubmit }: AudioUploaderProps) {
   const { t } = useI18n()
   const [file, setFile] = useState<File | null>(null)
   const [url, setUrl] = useState("")
+  const [transcript, setTranscript] = useState("")
   const [isDragging, setIsDragging] = useState(false)
-  const [activeTab, setActiveTab] = useState<"upload" | "url">("upload")
+  const [activeTab, setActiveTab] = useState<"upload" | "url" | "transcript">("upload")
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -52,17 +55,23 @@ export function AudioUploader({ onSubmit }: AudioUploaderProps) {
       onSubmit(file, "")
     } else if (activeTab === "url" && url) {
       onSubmit(null, url)
+    } else if (activeTab === "transcript" && transcript && onTranscriptSubmit) {
+      onTranscriptSubmit(transcript)
     }
   }
 
-  const isValid = (activeTab === "upload" && file) || (activeTab === "url" && url.trim())
+  const isValid =
+    (activeTab === "upload" && file) ||
+    (activeTab === "url" && url.trim()) ||
+    (activeTab === "transcript" && transcript.trim())
 
   return (
     <Card className="p-6">
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "upload" | "url")}>
-        <TabsList className="grid w-full grid-cols-2">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "upload" | "url" | "transcript")}>
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="upload">{t("uploader.tab.upload")}</TabsTrigger>
           <TabsTrigger value="url">{t("uploader.tab.url")}</TabsTrigger>
+          <TabsTrigger value="transcript">{t("uploader.tab.transcript")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload" className="space-y-4">
@@ -113,11 +122,26 @@ export function AudioUploader({ onSubmit }: AudioUploaderProps) {
             <p className="text-xs text-muted-foreground">{t("uploader.url.hint")}</p>
           </div>
         </TabsContent>
+
+        <TabsContent value="transcript" className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="transcript-text">{t("uploader.transcript.label")}</Label>
+            <Textarea
+              id="transcript-text"
+              placeholder={t("uploader.transcript.placeholder")}
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              rows={10}
+              className="font-mono text-sm"
+            />
+            <p className="text-xs text-muted-foreground">{t("uploader.transcript.hint")}</p>
+          </div>
+        </TabsContent>
       </Tabs>
 
       <div className="mt-6 flex justify-end">
         <Button onClick={handleSubmit} disabled={!isValid} size="lg">
-          {t("uploader.continue")}
+          {activeTab === "transcript" ? t("uploader.continueAnalysis") : t("uploader.continue")}
         </Button>
       </div>
     </Card>

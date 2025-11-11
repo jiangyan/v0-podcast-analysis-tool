@@ -26,32 +26,47 @@ export function AnalysisConfig({
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState("")
+  const [progressMessage, setProgressMessage] = useState("")
 
   const startAnalysis = async () => {
     setIsAnalyzing(true)
     setProgress(0)
     setStatus(t("analysis.status.init"))
+    setProgressMessage("")
 
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    setProgress(20)
-    setStatus(t("analysis.status.processing"))
+    try {
+      const result = await analyzeTranscript(transcript, systemPrompt, (type, message) => {
+        if (type === 'status') {
+          setStatus(message)
+          setProgress(10)
+        } else if (type === 'reasoning') {
+          setStatus(message)
+          setProgress(30)
+          setProgressMessage('')
+        } else if (type === 'reasoning_progress') {
+          setProgressMessage((prev) => prev + message)
+        } else if (type === 'reasoning_complete') {
+          setStatus(message)
+          setProgress(60)
+          setProgressMessage('')
+        } else if (type === 'output_progress') {
+          setProgressMessage((prev) => prev + message)
+          setProgress(Math.min(progress + 2, 95))
+        } else if (type === 'output_complete') {
+          setStatus(message)
+          setProgress(100)
+        }
+      })
 
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setProgress(50)
-    setStatus(t("analysis.status.extracting"))
-
-    await new Promise((resolve) => setTimeout(resolve, 1200))
-    setProgress(80)
-    setStatus(t("analysis.status.organizing"))
-
-    const result = await analyzeTranscript(transcript, systemPrompt)
-
-    setProgress(100)
-    setStatus(t("analysis.status.complete"))
-
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsAnalyzing(false)
-    onAnalysisComplete(result)
+      setStatus(t("analysis.status.complete"))
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      setIsAnalyzing(false)
+      onAnalysisComplete(result)
+    } catch (error) {
+      setStatus(`错误: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      console.error('Analysis error:', error)
+      setIsAnalyzing(false)
+    }
   }
 
   return (
@@ -86,7 +101,10 @@ export function AnalysisConfig({
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{status}</span>
+                <span className="text-muted-foreground whitespace-pre-wrap">
+                  {status}
+                  {progressMessage}
+                </span>
                 <span className="font-medium">{progress}%</span>
               </div>
               <Progress value={progress} className="h-2" />

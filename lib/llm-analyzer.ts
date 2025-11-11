@@ -1,41 +1,79 @@
 /**
- * LLM Analyzer Module
- *
- * TODO: Implement real LLM analysis logic
- * Integration points:
- * - Add your LLM service (OpenAI, Anthropic, etc.)
- * - Implement streaming for real-time results
- * - Add token counting and cost estimation
- * - Handle rate limits and retries
- * - Add response validation
+ * LLM Analyzer Module - Real Implementation
+ * Integrates with OpenAI GPT-5 with high reasoning mode and streaming
  */
 
-export async function analyzeTranscript(transcript: string, systemPrompt: string): Promise<string> {
-  // TODO: Replace with actual LLM API call
-  // Example integration:
-  //
-  // const response = await fetch('/api/analyze', {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ transcript, systemPrompt })
-  // })
-  // return await response.text()
+export async function analyzeTranscript(
+  transcript: string,
+  systemPrompt: string,
+  onProgress?: (type: string, message: string) => void
+): Promise<string> {
+  try {
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript, systemPrompt }),
+    })
 
-  console.log("[v0] analyzeTranscript called with:", {
-    transcriptLength: transcript.length,
-    promptLength: systemPrompt.length,
-  })
+    if (!response.ok) {
+      const error = await response.json()
+      throw new Error(error.error || 'Analysis failed')
+    }
 
-  // Mock implementation - simulate processing delay
-  await new Promise((resolve) => setTimeout(resolve, 1500))
+    const reader = response.body?.getReader()
+    const decoder = new TextDecoder()
 
-  // Return dummy analysis result matching the screenshot format
-  return `# Summary of quantifiable information in podcasts
+    if (!reader) {
+      throw new Error('No response stream')
+    }
 
-| Dimension | Index | Values/Intervals | Unit | Explanation in the dialogue |
-|-----------|-------|------------------|------|----------------------------|
-| Macroeconomic situation & investment scale | US GDP growth rate excluding IT/software (first half of 2025) | 0.1 | % | Harvard economist Jason Furman's research indicates that in the first half of 2025, US GDP growth, excluding information technology and software, will be only around 0.1%; the rest will almost entirely come from AI infrastructure construction. |
-| Macroeconomic situation & investment scale | OpenAI's promised AI infrastructure investment after its restructuring | 1.4 trillion | Dollar | OpenAI is restructuring for a potential IPO and has pledged to invest $1.4 trillion in AI infrastructure in the future. |
-| Macroeconomic situation & investment scale | The earliest claims about the Stargate project | 500 billion | Dollar | Previously, it was said that OpenAI's Stargate project would invest $500 billion, which at the time already seemed "extremely exaggerated". |
-| Macroeconomic situation & investment scale | OpenAI + Oracle Data Center Collaboration Project | 300 billion | Dollar | The latest news mentions a $300 billion data center project that OpenAI is collaborating with Oracle on (which overlaps with other planned projects). |`
+    let result = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      const chunk = decoder.decode(value)
+      const lines = chunk.split('\n')
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6)
+          
+          if (data === '[DONE]') {
+            return result
+          }
+
+          try {
+            const json = JSON.parse(data)
+            
+            if (json.type === 'status') {
+              onProgress?.('status', json.message)
+            } else if (json.type === 'reasoning') {
+              onProgress?.('reasoning', json.message)
+            } else if (json.type === 'reasoning_progress') {
+              onProgress?.('reasoning_progress', json.message)
+            } else if (json.type === 'reasoning_complete') {
+              onProgress?.('reasoning_complete', json.message)
+            } else if (json.type === 'output_progress') {
+              onProgress?.('output_progress', json.message)
+            } else if (json.type === 'output_complete') {
+              onProgress?.('output_complete', json.message)
+            } else if (json.type === 'result') {
+              result = json.data
+            } else if (json.type === 'error') {
+              throw new Error(json.message)
+            }
+          } catch (e) {
+            // Skip invalid JSON
+          }
+        }
+      }
+    }
+
+    return result
+  } catch (error) {
+    console.error('Analysis error:', error)
+    throw error
+  }
 }
