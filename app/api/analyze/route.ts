@@ -18,11 +18,22 @@ interface DataPoint {
 interface AnalysisRequest {
   transcript: string
   systemPrompt: string
+  language?: 'en' | 'zh-CN'
+}
+
+interface MarkdownLabels {
+  title: string
+  dataTable: string
+  summary: string
+  dimension: string
+  indicator: string
+  value: string
+  explanation: string
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { transcript, systemPrompt }: AnalysisRequest = await req.json()
+    const { transcript, systemPrompt, language = 'en' }: AnalysisRequest = await req.json()
 
     if (!transcript || !systemPrompt) {
       return new Response(JSON.stringify({ error: 'Transcript and system prompt are required' }), {
@@ -33,6 +44,22 @@ export async function POST(req: NextRequest) {
 
     // Parse SRT to plain text
     const plainText = parseSrtToText(transcript)
+
+    // Define system prompts based on language
+    const systemPrompts = {
+      en: 'You are a professional data analysis assistant, skilled at extracting and organizing structured data information from conversational text. Please carefully analyze the text and ensure all quantitative data is extracted.',
+      'zh-CN': '你是一个专业的数据分析助手，擅长从对话文本中提取和整理结构化的数据信息。请仔细分析文本，确保提取所有的量化数据。'
+    }
+
+    const systemPromptText = systemPrompts[language]
+
+    // Define conversation text labels based on language
+    const conversationLabels = {
+      en: 'Conversation text:',
+      'zh-CN': '对话文本：'
+    }
+
+    const conversationLabel = conversationLabels[language]
 
     // Create streaming response
     const encoder = new TextEncoder()
@@ -46,8 +73,8 @@ export async function POST(req: NextRequest) {
           const responseStream = await (client as any).responses.stream({
             model: 'gpt-5',
             input: [
-              { role: 'system', content: '你是一个专业的数据分析助手，擅长从对话文本中提取和整理结构化的数据信息。请仔细分析文本，确保提取所有的量化数据。' },
-              { role: 'user', content: `${systemPrompt}\n\n对话文本：\n${plainText}` },
+              { role: 'system', content: systemPromptText },
+              { role: 'user', content: `${systemPrompt}\n\n${conversationLabel}\n${plainText}` },
             ],
             reasoning: {
               effort: 'high',
@@ -151,8 +178,8 @@ export async function POST(req: NextRequest) {
                 // Parse the JSON output
                 const result = JSON.parse(accumulatedOutput)
 
-                // Convert to markdown
-                const markdown = convertToMarkdown(result)
+                // Convert to markdown with language support
+                const markdown = convertToMarkdown(result, language)
 
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'result', data: markdown })}\n\n`))
                 controller.enqueue(encoder.encode('data: [DONE]\n\n'))
@@ -214,16 +241,39 @@ function parseSrtToText(srt: string): string {
   }
 }
 
-function convertToMarkdown(result: { data_points: DataPoint[]; summary: string }): string {
-  let markdown = '# 数据分析结果\n\n## 数据汇总表\n\n'
-  markdown += '| 维度 | 指标 | 数值/区间 | 对话中的说明 |\n'
+function convertToMarkdown(result: { data_points: DataPoint[]; summary: string }, language: 'en' | 'zh-CN' = 'en'): string {
+  // Define labels based on language
+  const labels: MarkdownLabels = language === 'zh-CN' 
+    ? {
+        title: '数据分析结果',
+        dataTable: '数据汇总表',
+        summary: '数据分析总结',
+        dimension: '维度',
+        indicator: '指标',
+        value: '数值/区间',
+        explanation: '对话中的说明'
+      }
+    : {
+        title: 'Data Analysis Results',
+        dataTable: 'Data Summary Table',
+        summary: 'Analysis Summary',
+        dimension: 'Dimension',
+        indicator: 'Indicator',
+        value: 'Values/Intervals',
+        explanation: 'Explanation in Dialogue'
+      }
+
+  let markdown = `# ${labels.title}\n\n## ${labels.dataTable}\n\n`
+  markdown += `| ${labels.dimension} | ${labels.indicator} | ${labels.value} | ${labels.explanation} |\n`
   markdown += '|------|------|-----------|-------------|\n'
 
   for (const point of result.data_points) {
     markdown += `| ${point.dimension} | ${point.indicator} | ${point.value} | ${point.context} |\n`
   }
 
-  markdown += `\n## 数据分析总结\n\n${result.summary}\n`
+  // Add summary as blockquote with icon for visual appeal
+  markdown += `\n## ${labels.summary}\n\n`
+  markdown += `> 💡 ${result.summary}\n`
 
   return markdown
 }

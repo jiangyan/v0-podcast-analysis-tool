@@ -22,11 +22,16 @@ export function AnalysisConfig({
   onSystemPromptChange,
   onAnalysisComplete,
 }: AnalysisConfigProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState("")
   const [progressMessage, setProgressMessage] = useState("")
+
+  // Get the predefined system prompt based on language
+  const predefinedSystemPrompt = locale === 'zh-CN'
+    ? '你是一个专业的数据分析助手，擅长从对话文本中提取和整理结构化的数据信息。请仔细分析文本，确保提取所有的量化数据。'
+    : 'You are a professional data analysis assistant, skilled at extracting and organizing structured data information from conversational text. Please carefully analyze the text and ensure all quantitative data is extracted.'
 
   const startAnalysis = async () => {
     setIsAnalyzing(true)
@@ -35,7 +40,7 @@ export function AnalysisConfig({
     setProgressMessage("")
 
     try {
-      const result = await analyzeTranscript(transcript, systemPrompt, (type, message) => {
+      const result = await analyzeTranscript(transcript, t("prompt.default"), (type, message) => {
         if (type === 'status') {
           setStatus(message)
           setProgress(10)
@@ -56,7 +61,7 @@ export function AnalysisConfig({
           setStatus(message)
           setProgress(100)
         }
-      })
+      }, locale)
 
       setStatus(t("analysis.status.complete"))
       await new Promise((resolve) => setTimeout(resolve, 500))
@@ -81,11 +86,11 @@ export function AnalysisConfig({
           <Label htmlFor="system-prompt">{t("analysis.prompt.label")}</Label>
           <Textarea
             id="system-prompt"
-            value={systemPrompt}
-            onChange={(e) => onSystemPromptChange(e.target.value)}
-            rows={8}
-            className="font-mono text-sm"
-            placeholder={t("analysis.prompt.placeholder")}
+            value={predefinedSystemPrompt}
+            readOnly
+            disabled
+            rows={4}
+            className="font-mono text-sm bg-muted/50 cursor-not-allowed"
           />
           <p className="text-xs text-muted-foreground">{t("analysis.prompt.hint")}</p>
         </div>

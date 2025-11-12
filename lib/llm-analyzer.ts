@@ -6,13 +6,14 @@
 export async function analyzeTranscript(
   transcript: string,
   systemPrompt: string,
-  onProgress?: (type: string, message: string) => void
+  onProgress?: (type: string, message: string) => void,
+  language: 'en' | 'zh-CN' = 'en'
 ): Promise<string> {
   try {
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transcript, systemPrompt }),
+      body: JSON.stringify({ transcript, systemPrompt, language }),
     })
 
     if (!response.ok) {

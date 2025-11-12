@@ -61,10 +61,10 @@ const translations = {
 
     // Analysis Config
     "analysis.title": "Configure Analysis",
-    "analysis.description": "Customize the AI analysis prompt to extract specific information",
+    "analysis.description": "Review the AI analysis configuration and start the analysis",
     "analysis.prompt.label": "System Prompt",
     "analysis.prompt.placeholder": "Enter your analysis instructions...",
-    "analysis.prompt.hint": "Modify this prompt to extract different types of information from the transcript",
+    "analysis.prompt.hint": "This is the predefined AI system prompt that will analyze your podcast transcript",
     "analysis.transcript.length": "Transcript Length",
     "analysis.transcript.chars": "characters",
     "analysis.status.init": "Initializing AI model...",
@@ -79,6 +79,9 @@ const translations = {
     "results.title": "Analysis Results",
     "results.description": "AI-generated insights from your podcast transcript",
     "results.new": "Start New Analysis",
+
+    // System prompts
+    "system.prompt": "You are a professional data analysis assistant, skilled at extracting and organizing structured data information from conversational text. Please carefully analyze the text and ensure all quantitative data is extracted.",
 
     // Default prompt
     "prompt.default": `This is a podcast transcript. Please read the entire text, and in this dialogue record, extract all the information related to data quantification and organize it into a table. The table format is as follows:
@@ -133,10 +136,10 @@ const translations = {
 
     // Analysis Config
     "analysis.title": "配置分析",
-    "analysis.description": "自定义 AI 分析提示词以提取特定信息",
+    "analysis.description": "查看 AI 分析配置并开始分析",
     "analysis.prompt.label": "系统提示词",
     "analysis.prompt.placeholder": "输入您的分析指令...",
-    "analysis.prompt.hint": "修改此提示词以从转录文本中提取不同类型的信息",
+    "analysis.prompt.hint": "这是预定义的 AI 系统提示词，将用于分析您的播客转录文本",
     "analysis.transcript.length": "转录文本长度",
     "analysis.transcript.chars": "字符",
     "analysis.status.init": "初始化 AI 模型中...",
@@ -152,6 +155,9 @@ const translations = {
     "results.description": "AI 从您的播客转录文本中生成的见解",
     "results.new": "开始新分析",
 
+    // System prompts
+    "system.prompt": "你是一个专业的数据分析助手，擅长从对话文本中提取和整理结构化的数据信息。请仔细分析文本，确保提取所有的量化数据。",
+
     // Default prompt
     "prompt.default": `这是一段播客转录文本。请阅读全部文本，在这段对话记录中，提取所有与数据量化相关的信息，并整理成表格。表格格式如下：
 
@@ -163,7 +169,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>("en")
 
   const t = (key: string): string => {
-    return translations[locale][key] || key
+    return (translations[locale] as Record<string, string>)[key] || key
   }
 
   return <I18nContext.Provider value={{ locale, setLocale, t }}>{children}</I18nContext.Provider>

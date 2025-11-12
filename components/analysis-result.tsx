@@ -59,6 +59,12 @@ export function AnalysisResult({ result, onReset }: AnalysisResultProps) {
               ),
               td: ({ node, ...props }) => <td className="border border-border px-4 py-3 text-sm" {...props} />,
               tr: ({ node, ...props }) => <tr className="hover:bg-muted/50" {...props} />,
+              blockquote: ({ node, ...props }) => (
+                <blockquote 
+                  className="my-6 border-l-4 border-primary bg-muted/50 py-3 px-4 italic rounded-r-lg" 
+                  {...props} 
+                />
+              ),
             }}
           >
             {result}
