@@ -10,28 +10,35 @@ A Next.js web application that transcribes audio files using Volcano Engine (Byt
 - React 19.2.0
 - OpenAI SDK (GPT-5 Responses API)
 - Volcano Engine Voice API v3
+- Cloudflare R2 (File Storage)
 
 ## Architecture
 
 ### Data Flow
 
 ```
-Audio Input → Volcano Engine Transcription → SRT JSON → GPT-5 Analysis → Markdown Table
+Audio File Upload → R2 Storage → Volcano Engine Transcription → SRT JSON → GPT-5 Analysis → Markdown Table
 ```
 
 ### Key Features
 
-1. **Audio Transcription** (Volcano Engine)
-   - Supports audio URL input
+1. **File Upload** (Cloudflare R2)
+   - Direct browser upload to R2
+   - Support for MP3, WAV, M4A, OGG, FLAC, AAC
+   - Max 1GB per file
+   - Generates public URL for transcription
+
+2. **Audio Transcription** (Volcano Engine)
+   - Supports audio file upload or URL input
    - Real-time status polling
    - SRT JSON format output
 
-2. **AI Analysis** (OpenAI GPT-5)
+3. **AI Analysis** (OpenAI GPT-5)
    - High reasoning mode for better accuracy
    - Structured JSON schema output
    - Streaming response with progress indicators
 
-3. **Dev Mode** (NEW)
+4. **Dev Mode**
    - Paste transcript directly
    - Skip transcription step
    - Rapid testing and iteration
@@ -103,7 +110,39 @@ Audio Input → Volcano Engine Transcription → SRT JSON → GPT-5 Analysis →
 - Status: `Data.Status === "running"` (processing) or completed
 - SRT URL: `Data.Result.AudioTranscriptionFile`
 
-### 3. Analysis API (`/api/analyze`)
+### 3. Upload API (`/api/upload`)
+
+**Purpose:** Upload audio files to Cloudflare R2 storage
+
+**Method:** POST (FormData)
+
+**Request:**
+```typescript
+FormData {
+  file: File // Audio file (MP3, WAV, M4A, OGG, FLAC, AAC)
+}
+```
+
+**Validation:**
+- File size: Max 1GB
+- File types: MP3, WAV, M4A, OGG, FLAC, AAC
+
+**Response:**
+```typescript
+{
+  success: true,
+  url: string,        // Public URL for the uploaded file
+  fileName: string,   // Original filename
+  fileSize: number    // File size in bytes
+}
+```
+
+**Configuration:**
+- Uses AWS S3 SDK with `forcePathStyle: true`
+- 5-minute timeout for large files
+- Files stored in `audio/` prefix with timestamp and random string
+
+### 4. Analysis API (`/api/analyze`)
 
 **OpenAI Responses API** (GPT-5)
 
@@ -149,16 +188,29 @@ Required in `.env.local`:
 
 ```env
 # Volcano Engine (ByteDance) Credentials
-FIRE_MOUNTAIN_APP_ID=your_app_id
-FIRE_MOUNTAIN_ACCESS_TOKEN=your_token
+VOLCENGINE_APP_KEY=your_app_key
+VOLCENGINE_ACCESS_KEY=your_access_token
 
 # OpenAI API Key (with GPT-5 access)
 OPENAI_API_KEY=your_openai_key
+
+# Cloudflare R2 Storage
+R2_ACCOUNT_ID=your_account_id
+R2_ACCESS_KEY_ID=your_access_key_id
+R2_SECRET_ACCESS_KEY=your_secret_access_key
+R2_BUCKET_NAME=your_bucket_name
+R2_PUBLIC_URL=https://your-bucket.r2.dev
 ```
+
+**Important for R2:**
+- Create API token with **Admin Read & Write** permissions
+- Use the S3-compatible credentials (Access Key ID + Secret Access Key)
+- `forcePathStyle: true` is required in S3Client configuration
 
 ## Key Files
 
 ### API Routes
+- `app/api/upload/route.ts` - Upload audio files to R2
 - `app/api/transcribe/route.ts` - Submit transcription task
 - `app/api/transcribe/status/route.ts` - Poll task status
 - `app/api/analyze/route.ts` - GPT-5 analysis with streaming
@@ -231,9 +283,8 @@ Both implementations produce identical results.
 
 ## Next Steps / TODOs
 
-- [ ] Add file upload support (currently URL only)
+- [x] ~~Add file upload support~~ (DONE - R2 integration complete)
 - [ ] Add download button for results
-- [ ] Support multiple audio formats
 - [ ] Add batch processing
 - [ ] Implement error recovery/retry logic
 - [ ] Add usage tracking/analytics
@@ -241,7 +292,13 @@ Both implementations produce identical results.
 
 ## Version History
 
-### v1.0.0 (Current)
+### v1.1.0 (Current)
+- ✅ Cloudflare R2 file upload integration
+- ✅ Support for MP3, WAV, M4A, OGG, FLAC, AAC formats
+- ✅ Direct browser-to-R2 upload (up to 1GB)
+- ✅ Auto-generate public URLs for transcription
+
+### v1.0.0
 - ✅ Volcano Engine transcription working
 - ✅ GPT-5 analysis with high reasoning
 - ✅ Paste transcript feature (dev mode)
@@ -266,5 +323,5 @@ For issues or questions:
 
 ---
 
-**Last Updated:** 2025-11-08
+**Last Updated:** 2025-11-12
 **Maintained By:** Development Team

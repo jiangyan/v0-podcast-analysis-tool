@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 const QUERY_API = 'https://openspeech.bytedance.com/api/v3/auc/lark/query'
-const APP_ID = process.env.FIRE_MOUNTAIN_APP_ID!
-const ACCESS_TOKEN = process.env.FIRE_MOUNTAIN_ACCESS_TOKEN!
+const APP_KEY = process.env.VOLCENGINE_APP_KEY!
+const ACCESS_KEY = process.env.VOLCENGINE_ACCESS_KEY!
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
     const queryResponse = await fetch(QUERY_API, {
       method: 'POST',
       headers: {
-        'X-Api-App-Key': APP_ID,
-        'X-Api-Access-Key': ACCESS_TOKEN,
+        'X-Api-App-Key': APP_KEY,
+        'X-Api-Access-Key': ACCESS_KEY,
         'X-Api-Resource-Id': 'volc.lark.minutes',
         'X-Api-Sequence': '-1',
         'X-Api-Request-Id': '1',
@@ -40,6 +40,8 @@ export async function GET(req: NextRequest) {
 
     const queryData = await queryResponse.json()
 
+    console.log('Query response data:', JSON.stringify(queryData, null, 2))
+
     // Extract status from response (matching Python structure)
     let status = 'processing'
     let srtUrl: string | null = null
@@ -49,12 +51,18 @@ export async function GET(req: NextRequest) {
       // Check Status field - "running" means still processing
       if (data.Status === 'running') {
         status = 'processing'
-      } else {
-        // Task completed, get the AudioTranscriptionFile URL
+      } else if (data.Status === 'success') {
+        // Task completed successfully, get the AudioTranscriptionFile URL
         status = 'completed'
         if (data.Result && data.Result.AudioTranscriptionFile) {
           srtUrl = data.Result.AudioTranscriptionFile
         }
+      } else if (data.Status === 'failed') {
+        status = 'failed'
+      } else {
+        // Unknown status, log it
+        console.error('Unknown status:', data.Status, data)
+        status = 'failed'
       }
     }
 
@@ -75,7 +83,7 @@ export async function GET(req: NextRequest) {
     } else {
       return NextResponse.json({
         status: 'failed',
-        message: 'Transcription failed',
+        message: 'Transcription failed or unknown status',
         details: queryData,
       })
     }

@@ -16,7 +16,7 @@ interface TranscriptViewerProps {
 }
 
 export function TranscriptViewer({ audioFile, audioUrl, onTranscriptComplete }: TranscriptViewerProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [isProcessing, setIsProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState("")
@@ -32,13 +32,15 @@ export function TranscriptViewer({ audioFile, audioUrl, onTranscriptComplete }: 
       const result = await transcribeAudio(audioFile, audioUrl, (status, progressValue) => {
         setStatus(status)
         setProgress(progressValue)
-      })
+      }, locale)
 
       setStatus(t("transcript.status.complete"))
       setTranscript(result)
     } catch (error) {
-      setStatus(`错误: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      setStatus(`${t("transcript.status.init").includes('Error') ? 'Error' : '错误'}: ${errorMessage}`)
       console.error('Transcription error:', error)
+      alert(`Transcription failed: ${errorMessage}`)
     } finally {
       setIsProcessing(false)
     }
