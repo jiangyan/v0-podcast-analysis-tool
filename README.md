@@ -1,121 +1,64 @@
-# Podcast Analysis Tool - Next.js Implementation
+# Podcast Analysis Tool
 
-A Next.js web application that transcribes audio podcasts and analyzes them using OpenAI GPT-5 with high reasoning mode, extracting structured data into organized tables.
-
-*Originally scaffolded with [v0.app](https://v0.app), enhanced with real AI integrations*
-
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/jiangyans-projects/v0-podcast-analysis-tool)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/s9VxSJ2yfpw)
+Next.js web app that transcribes audio and extracts structured data using Volcano Engine + GPT-5.
 
 ## Features
 
-- 🎙️ **Audio Transcription**: Fire Mountain (Volcano Engine) Speech-to-Text API for Chinese audio
-- 🤖 **AI-Powered Analysis**: OpenAI GPT-5 with high reasoning mode and real-time streaming
-- 📊 **Structured Output**: Organized markdown tables with quantitative data extraction
-- ⚡ **Real-time Progress**: See AI thinking process with streaming indicators
+- 📁 **File Upload**: Drag & drop audio files (MP3, WAV, M4A, OGG, FLAC, AAC) → Cloudflare R2
+- 🎙️ **Transcription**: Volcano Engine API for audio-to-text
+- 🤖 **AI Analysis**: GPT-5 high reasoning mode extracts structured data
+- 📊 **Output**: Clean markdown tables with copy button
+- 🌐 **Bilingual**: English/Chinese UI
 
 ## Quick Start
 
-### 1. Install Dependencies
-
 ```bash
 pnpm install
+pnpm dev
 ```
-
-### 2. Configure Environment Variables
 
 Create `.env.local`:
 
 ```env
-FIRE_MOUNTAIN_APP_ID=your_app_id_here
-FIRE_MOUNTAIN_ACCESS_TOKEN=your_access_token_here
-OPENAI_API_KEY=your_openai_api_key_here
+# Volcano Engine
+VOLCENGINE_APP_KEY=your_app_key
+VOLCENGINE_ACCESS_KEY=your_access_token
+
+# OpenAI
+OPENAI_API_KEY=your_openai_key
+
+# Cloudflare R2
+R2_ACCOUNT_ID=your_account_id
+R2_ACCESS_KEY_ID=your_access_key_id
+R2_SECRET_ACCESS_KEY=your_secret_key
+R2_BUCKET_NAME=your_bucket_name
+R2_PUBLIC_URL=https://your-bucket.r2.dev
 ```
 
-### 3. Run Development Server
+Open http://localhost:3000
 
-```bash
-pnpm dev
-```
+## Usage
 
-Open [http://localhost:3000](http://localhost:3000)
+1. **Upload** audio file or paste URL (or paste transcript for dev mode)
+2. **Transcribe** with Volcano Engine (~varies by length)
+3. **Analyze** with GPT-5 (~4-5 min for high reasoning)
+4. **Copy** markdown results
 
 ## Tech Stack
 
-- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS
-- **APIs**: Fire Mountain (transcription), OpenAI GPT-5 (analysis)
-- **Streaming**: Server-Sent Events for real-time progress
-
-## API Routes
-
-### Transcription
-- `POST /api/transcribe` - Submit audio for transcription
-- `GET /api/transcribe/status?taskId=xxx` - Check status
-
-### Analysis
-- `POST /api/analyze` - Stream GPT-5 analysis with reasoning indicators
+- Next.js 16, React 19, TypeScript, Tailwind CSS
+- Cloudflare R2 (file storage)
+- Volcano Engine (transcription)
+- OpenAI GPT-5 Responses API (analysis)
 
 ## Project Structure
 
 ```
-app/
-  ├── api/              # API routes
-  │   ├── transcribe/   # Fire Mountain integration
-  │   └── analyze/      # GPT-5 streaming analysis
-  ├── page.tsx          # Main app
-  └── layout.tsx
-components/             # React components
+app/api/upload/         # R2 file upload
+app/api/transcribe/     # Volcano Engine integration
+app/api/analyze/        # GPT-5 streaming analysis
+components/             # UI components
 lib/                    # Business logic
-  ├── audio-processor.ts
-  └── llm-analyzer.ts
 ```
 
-## Streaming Progress
-
-The app shows real-time AI progress:
-- 🧠 **Reasoning**: "正在思考中..." with animated dots
-- 📝 **Output**: "正在生成结构化数据..." with progress
-- ✓ **Complete**: Checkmarks when done
-
-## Example
-
-Input: Podcast audio URL
-Output: Structured markdown table with:
-- Dimensions (e.g., "宏观经济", "投资规模")
-- Indicators (e.g., "GDP增长率", "OpenAI投资")
-- Values (e.g., "0.1%", "1.4万亿美元")
-- Context from original transcript
-
-See `analysis_20251107-170742.md` for real example with 100+ extracted data points.
-
-## Development
-
-```bash
-pnpm lint      # Lint code
-pnpm build     # Build for production
-pnpm start     # Start production server
-```
-
-## Deployment
-
-Your project is live at:
-**[https://vercel.com/jiangyans-projects/v0-podcast-analysis-tool](https://vercel.com/jiangyans-projects/v0-podcast-analysis-tool)**
-
-## Credits
-
-- UI scaffolded with [v0.dev](https://v0.dev)
-- [Fire Mountain (Volcano Engine)](https://www.volcengine.com/) - Chinese audio transcription
-- [OpenAI GPT-5](https://openai.com/) - Intelligent analysis with reasoning
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/s9VxSJ2yfpw](https://v0.app/chat/s9VxSJ2yfpw)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+See [CLAUDE.md](./CLAUDE.md) for technical documentation.
