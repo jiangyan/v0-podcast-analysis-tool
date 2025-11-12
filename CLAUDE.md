@@ -11,9 +11,10 @@ Next.js app for audio transcription (Volcano Engine) + structured data extractio
 
 ## Architecture
 
-```
-File Upload → R2 Storage → Volcano Transcription → GPT-5 Analysis → Markdown Output
-```
+**3 Input Methods:**
+1. **File Upload**: File → R2 Storage → Volcano Transcription → GPT-5 Analysis → Markdown
+2. **URL Input**: Audio URL → Volcano Transcription → GPT-5 Analysis → Markdown
+3. **Transcript Paste**: Text → GPT-5 Analysis → Markdown (skip transcription)
 
 ## API Reference
 
@@ -191,10 +192,22 @@ pnpm build      # Build for production
 pnpm lint       # Lint code
 ```
 
-**Quick test (skip transcription):**
+**Testing the 3 input methods:**
+
+*Method 1 - File Upload:*
+1. Go to "Upload File" tab
+2. Drag & drop audio file
+3. Wait for R2 upload → transcription → analysis
+
+*Method 2 - URL Input:*
+1. Go to "Paste URL" tab
+2. Paste audio URL
+3. Wait for transcription → analysis
+
+*Method 3 - Transcript (fastest):*
 1. Go to "Paste Transcript" tab
-2. Paste SRT content
-3. Click "Continue to Analysis"
+2. Paste SRT/transcript content
+3. Skip transcription → direct to analysis
 
 ---
 
