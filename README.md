@@ -37,7 +37,8 @@ R2_ACCOUNT_ID=your_account_id
 R2_ACCESS_KEY_ID=your_access_key_id
 R2_SECRET_ACCESS_KEY=your_secret_key
 R2_BUCKET_NAME=your_bucket_name
-R2_PUBLIC_URL=https://your-bucket.r2.dev
+# IMPORTANT: Use R2.dev subdomain (NOT custom domains) for China connectivity
+R2_PUBLIC_URL=https://pub-xxxxx.r2.dev
 ```
 
 Open http://localhost:3000

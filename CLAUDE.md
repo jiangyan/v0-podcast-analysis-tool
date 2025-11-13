@@ -139,7 +139,11 @@ R2_PUBLIC_URL=https://your-bucket.r2.dev
 **R2 Setup:**
 1. Create API token with **Admin Read & Write** permissions
 2. Use S3-compatible credentials (Access Key ID + Secret)
-3. Enable public access for your bucket
+3. Enable **R2.dev subdomain** for your bucket (not custom domain)
+   - Go to R2 Dashboard → Your Bucket → Settings
+   - Enable "Public R2.dev subdomain"
+   - Use `https://pub-xxxxx.r2.dev` format (NOT custom domains)
+   - **Why:** Volcano Engine (China-based) can reach R2.dev but may timeout on custom domains
 
 ---
 
@@ -174,12 +178,19 @@ lib/i18n.tsx                          # EN/CN translations
 - Extract from `response.output[1].content[0].text` (message item, not reasoning)
 - Don't use `finalResponse()` - it's unreliable
 
-### 3. Volcano 404 Error
+### 3. Volcano Timeout (55000000 / error_code=1204)
+- **Problem**: Volcano Engine cannot reach your R2 custom domain
+- **Solution**: Use R2.dev subdomain instead of custom domains
+- Enable in: R2 Dashboard → Bucket → Settings → Public R2.dev subdomain
+- Update `R2_PUBLIC_URL` to use `https://pub-xxxxx.r2.dev` format
+- **Why**: Better network connectivity from China to Cloudflare's R2.dev infrastructure
+
+### 4. Volcano 404 Error
 - Use `/api/v3/auc/lark/submit` endpoint
 - Query endpoint is POST, not GET
 - Correct request body structure: `Input.Offline.FileURL`
 
-### 4. Strikethrough in Markdown
+### 5. Strikethrough in Markdown
 - Added `del: ({ ...props }) => <span {...props} />` to disable GFM strikethrough
 
 ---
