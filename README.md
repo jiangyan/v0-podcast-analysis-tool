@@ -1,3 +1,19 @@
+# v0.app prompt
+## app creation
+let's create a podcast analysis tool, features as below
+1. paste a url of audio/upload an audio file (mp3, m4a, etc)
+2. transcribe to text which can be previewed
+3. after transcribing, we can do analysis by LLM, there'd better be a configurable system prompt textbox, shows something like this:
+"This is a podcast transcript. Please read the entire text, and in this dialogue record, extract all the information related to data quantification and organize it into a table. The table format is as follows:"
+4. user can customize the analysis prompt, and do analyzing
+5. after analyzing, the result (ususally a markdown) will be displayed like the attached screenshot
+6. we only generate mockup here, all real logic codes I'll add them later, but you'd better generate a good architecture of codes for us to fill in our logic later, you got my point I believe
+7. generate all interactions and dummy data please, especially when processing we'd better show some progress (well, might not be real-time progress, but helpful info) to users
+let's do it
+
+## multilanguage support
+perfect, let's add multi-language support, only for English and Simplified Chinese for now
+
 # Podcast Analysis Tool
 
 Next.js web app that transcribes audio and extracts structured data using Volcano Engine + GPT-5.
